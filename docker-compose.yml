@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  trading-bot:
+    build: .
+    container_name: xauusd-trading-bot
+    restart: unless-stopped
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - AUTHORIZED_USERS=${AUTHORIZED_USERS}
+      - BOT_MODE=${BOT_MODE:-signal}
+      - DRY_RUN=${DRY_RUN:-true}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - DATABASE_PATH=/app/data/trading_data.db
+      - RISK_PER_TRADE=${RISK_PER_TRADE:-1.0}
+      - MAX_DAILY_LOSS=${MAX_DAILY_LOSS:-5.0}
+    volumes:
+      # Persist database
+      - ./data:/app/data
+      # Persist logs
+      - ./logs:/app/logs
+    env_file:
+      - .env
+    networks:
+      - trading-network
+
+networks:
+  trading-network:
+    driver: bridge
+
+volumes:
+  bot-data:
+    driver: local
